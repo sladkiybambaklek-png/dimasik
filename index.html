@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для Димы ❤️</title>
+    <!-- Подключение красивого шрифта с поддержкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Базовые стили и градиентный фон */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #2d0b24 0%, #5c163a 35%, #8a2346 70%, #3d1236 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            user-select: none;
+        }
+
+        /* Плавное переливание фона */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Холст для анимации сердечек */
+        #heartsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Центральный контейнер с именем */
+        .center-content {
+            position: relative;
+            z-index: 10;
+            pointer-events: none; /* Чтобы клики проходили на холст */
+        }
+
+        /* Стиль и анимация имени "Дима" */
+        .dima-title {
+            font-family: 'Marck Script', cursive;
+            font-size: clamp(5rem, 20vw, 13rem);
+            line-height: 1.1;
+            color: #ffffff;
+            text-shadow:
+                0 0 15px rgba(255, 117, 151, 0.9),
+                0 0 35px rgba(255, 77, 121, 0.7),
+                0 0 70px rgba(255, 105, 180, 0.5),
+                0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: heartBeatText 2.8s ease-in-out infinite;
+        }
+
+        @keyframes heartBeatText {
+            0%, 100% {
+                transform: scale(1);
+                text-shadow:
+                    0 0 15px rgba(255, 117, 151, 0.8),
+                    0 0 35px rgba(255, 77, 121, 0.6),
+                    0 0 65px rgba(255, 105, 180, 0.4),
+                    0 5px 15px rgba(0, 0, 0, 0.3);
+            }
+            15% {
+                transform: scale(1.07);
+                text-shadow:
+                    0 0 25px rgba(255, 153, 178, 1),
+                    0 0 50px rgba(255, 77, 121, 0.9),
+                    0 0 90px rgba(255, 105, 180, 0.8),
+                    0 8px 20px rgba(0, 0, 0, 0.3);
+            }
+            30% {
+                transform: scale(1);
+            }
+            45% {
+                transform: scale(1.04);
+            }
+            60% {
+                transform: scale(1);
+            }
+        }
+
+        /* Декоративная подпись-подсказка внизу */
+        .hint-badge {
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: floatHint 3.5s ease-in-out infinite;
+        }
+
+        @keyframes floatHint {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen w-full relative">
+
+    <!-- Интерактивный Canvas для сердечек -->
+    <canvas id="heartsCanvas"></canvas>
+
+    <!-- Контент строго по центру -->
+    <main class="center-content flex flex-col items-center justify-center text-center px-4 w-full">
+        <div class="relative inline-block">
+            <h1 class="dima-title select-none tracking-wide">
+                Дима
+            </h1>
+        </div>
+
+        <p class="mt-4 text-pink-100/90 text-sm sm:text-base md:text-lg font-semibold tracking-widest uppercase drop-shadow-md">
+            Самый лучший друг ✨
+        </p>
+    </main>
+
+    <!-- Небольшая подсказка снизу -->
+    <div class="fixed bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div class="hint-badge rounded-full px-5 py-2 text-xs sm:text-sm text-pink-100/90 font-medium whitespace-nowrap flex items-center gap-2">
+            <span>💖</span>
+            <span>Нажимай на экран</span>
+            <span>💖</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('heartsCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+
+            // Красивая палитра оттенков: розовые, красные, коралловые, нежно-сиреневые
+            const colors = [
+                '#ff4d6d', // Ярко-розовый / красный
+                '#ff758f', // Нежно-розовый
+                '#ff8fa3', // Светло-розовый
+                '#ffb3c1', // Пастельно-розовый
+                '#ff5c8a', // Малиновый
+                '#ff7058', // Коралловый
+                '#e0aaff', // Нежно-сиреневый
+                '#c77dff', // Лавандовый
+                '#f72585'  // Неоново-розовый
+            ];
+
+            // Массивы для фоновых сердечек и сердечек от кликов
+            const bgHearts = [];
+            const burstHearts = [];
+            const MAX_BG_HEARTS = 55;
+
+            // Адаптация размера холста под экран (с учетом Retina-дисплеев)
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            // Функция отрисовки одного плавного сердечка
+            function drawHeartPath(ctx, size) {
+                const topCurveHeight = size * 0.3;
+                ctx.beginPath();
+                ctx.moveTo(0, topCurveHeight);
+                // Левая верхняя кривая
+                ctx.bezierCurveTo(
+                    0, 0,
+                    -size / 2, 0,
+                    -size / 2, topCurveHeight
+                );
+                // Левая нижняя кривая
+                ctx.bezierCurveTo(
+                    -size / 2, (size + topCurveHeight) / 2,
+                    0, (size + topCurveHeight) / 1.4,
+                    0, size
+                );
+                // Правая нижняя кривая
+                ctx.bezierCurveTo(
+                    0, (size + topCurveHeight) / 1.4,
+                    size / 2, (size + topCurveHeight) / 2,
+                    size / 2, topCurveHeight
+                );
+                // Правая верхняя кривая
+                ctx.bezierCurveTo(
+                    size / 2, 0,
+                    0, 0,
+                    0, topCurveHeight
+                );
+                ctx.closePath();
+            }
+
+            // Класс фонового сердечка (летает, плавно падает или поднимается, пульсирует)
+            class BackgroundHeart {
+                constructor(randomY = true) {
+                    this.reset(randomY);
+                }
+
+                reset(randomY = false) {
+                    this.size = Math.random() * 28 + 12; // Размеры от 12 до 40px
+                    this.x = Math.random() * width;
+                    // Часть сердечек падает сверху, часть поднимается снизу
+                    this.direction = Math.random() > 0.35 ? -1 : 1; // -1 вверх, 1 вниз
+                    if (randomY) {
+                        this.y = Math.random() * height;
+                    } else {
+                        this.y = this.direction === -1 ? height + this.size * 2 : -this.size * 2;
+                    }
+                    this.speedY = (Math.random() * 0.9 + 0.35) * this.direction;
+                    this.speedX = (Math.random() - 0.5) * 0.6;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.opacity = Math.random() * 0.55 + 0.25;
+                    this.rotation = (Math.random() - 0.5) * 0.5;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.015;
+                    // Параметры пульсации
+                    this.pulsePhase = Math.random() * Math.PI * 2;
+                    this.pulseSpeed = Math.random() * 0.04 + 0.02;
+                    this.swayPhase = Math.random() * Math.PI * 2;
+                    this.swaySpeed = Math.random() * 0.02 + 0.01;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.swayPhase += this.swaySpeed;
+                    this.x += this.speedX + Math.sin(this.swayPhase) * 0.5;
+                    this.rotation += this.rotationSpeed;
+                    this.pulsePhase += this.pulseSpeed;
+
+                    // Если улетело за границы экрана — пересоздаем
+                    if (this.direction === -1 && this.y < -this.size * 2) {
+                        this.reset(false);
+                    } else if (this.direction === 1 && this.y > height + this.size * 2) {
+                        this.reset(false);
+                    }
+                    if (this.x < -this.size * 2) this.x = width + this.size;
+                    if (this.x > width + this.size * 2) this.x = -this.size;
+                }
+
+                draw() {
+                    const pulse = 1 + Math.sin(this.pulsePhase) * 0.14;
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.scale(pulse, pulse);
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 12;
+                    // Центрируем сердечко
+                    ctx.translate(0, -this.size / 2);
+                    drawHeartPath(ctx, this.size);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Класс интерактивного сердечка (разлетается при клике/касании)
+            class BurstHeart {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 7 + 2.5;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 2; // Небольшой толчок вверх
+                    this.gravity = 0.16;
+                    this.friction = 0.97;
+                    this.size = Math.random() * 20 + 8;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.alpha = 1;
+                    this.decay = Math.random() * 0.015 + 0.012;
+                    this.rotation = (Math.random() - 0.5) * 1.2;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.1;
+                }
+
+                update() {
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.rotation += this.rotationSpeed;
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    if (this.alpha <= 0) return;
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.globalAlpha = Math.max(0, this.alpha);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 15;
+                    ctx.translate(0, -this.size / 2);
+                    drawHeartPath(ctx, this.size);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Создание салюта из сердечек в точке клика
+            function spawnBurst(x, y, count = 20) {
+                for (let i = 0; i < count; i++) {
+                    burstHearts.push(new BurstHeart(x, y));
+                }
+            }
+
+            // Инициализация фоновых сердечек
+            function init() {
+                resizeCanvas();
+                bgHearts.length = 0;
+                const count = width < 640 ? 35 : MAX_BG_HEARTS;
+                for (let i = 0; i < count; i++) {
+                    bgHearts.push(new BackgroundHeart(true));
+                }
+            }
+
+            // Главный цикл анимации
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Отрисовка фоновых сердечек
+                for (let i = 0; i < bgHearts.length; i++) {
+                    bgHearts[i].update();
+                    bgHearts[i].draw();
+                }
+
+                // Отрисовка сердечек от кликов
+                for (let i = burstHearts.length - 1; i >= 0; i--) {
+                    burstHearts[i].update();
+                    burstHearts[i].draw();
+                    if (burstHearts[i].alpha <= 0) {
+                        burstHearts.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // Обработчики кликов и касаний
+            window.addEventListener('pointerdown', (e) => {
+                spawnBurst(e.clientX, e.clientY, 22);
+            });
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+            });
+
+            // Запуск после загрузки окна
+            window.onload = function() {
+                init();
+                animate();
+                // Приветственный небольшой салют по центру при открытии
+                setTimeout(() => {
+                    spawnBurst(width / 2, height / 2, 26);
+                }, 400);
+            };
+        })();
+    </script>
+</body>
+</html>
